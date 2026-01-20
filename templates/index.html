@@ -1,0 +1,91 @@
+<html>
+  <head>
+    <!-- deck.gl standalone bundle -->
+    <script src="https://unpkg.com/deck.gl@^9.0.0-beta/dist.min.js"></script>
+
+    <!-- Mapbox dependencies -->
+    <script src="https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.js"></script>
+    <link href="https://api.mapbox.com/mapbox-gl-js/v3.2.0/mapbox-gl.css" rel="stylesheet" />
+
+    <style type="text/css">
+      body {margin: 0; padding: 0;}
+      #container {width: 100vw; height: 100vh;}
+    </style>
+  </head>
+
+  <body>
+    <div id="container"></div>
+  </body>
+
+  <script type="text/javascript">
+  
+  // Might get IDE error, as IDEs don't understand jinja2
+  const PAGE_DATA = {{ earthquakes | tojson }};
+ const ICON_MAPPING = {
+  marker: { width: 221, height: 221, mask: false },
+};
+  
+// source: Natural Earth http://www.naturalearthdata.com/ via geojson.xyz
+const AIR_PORTS =
+  'https://d2ad6b4ur7yvpq.cloudfront.net/naturalearth-3.3.0/ne_10m_airports.geojson';
+
+const deckgl = new deck.DeckGL({
+  container: 'container',
+  // Set your Mapbox access token here
+  mapboxApiAccessToken: '<your mapbox token>',
+mapStyle:  "https://basemaps.cartocdn.com/gl/dark-matter-gl-style/style.json",
+  initialViewState: {
+    latitude: 39,
+    longitude: 116,
+    zoom: 8,
+    bearing: 0,
+    pitch: 30,
+  },
+  controller: true,
+
+  layers: [
+    new deck.GeoJsonLayer({
+      id: 'airports',
+        pickable: true,
+      data: PAGE_DATA,
+       pointType: "icon",
+         getIconSize:20,
+      getIconColor: (f) => [255, 0, 0],
+        getFillColor: [245, 17, 17],
+           getFillOpacity: 0.3,
+            getIcon: (d) => "marker",
+      // Styles
+      // filled: true,
+      // pointRadiusMinPixels: 2,
+      // pointRadiusScale: 20,
+      // getPointRadius: 10,
+      // getFillColor: [200, 0, 80, 180],
+      // Interactive props
+      iconMapping: ICON_MAPPING,
+      pickable: true,
+      autoHighlight: true,
+       iconAtlas: "static/images/houseIcon.svg",
+       sizeUnits: 'meters',
+      // onClick: info => {
+      //   console.log(info)
+      //   return  info.object && alert(`${info.object.properties.totalPrice} (${info.object.properties.square})`)
+      
+      // }
+    })
+  ],
+   getTooltip: ({object}) =>
+      object && {
+        html: `
+          <div>
+            <b>Total Price: ${object.properties.totalPrice}</b><br/>
+            Value:Sq footage: ${object.properties.square}
+          </div>
+        `,
+        style: {
+          backgroundColor: '#111',
+          color: 'white'
+        }
+      }
+});
+  </script>
+</html>
