@@ -11,19 +11,19 @@ app.mount("/static", StaticFiles(directory="static"), name="static")
 templates = Jinja2Templates(directory="templates")
 
 DATA_DIR = Path(__file__).parent / "dataset"
-EARTHQUAKES_FILE = DATA_DIR / "chinahouses.geojson"
+China_Houses = DATA_DIR / "chinahouses.geojson"
 
 
 def load_data():
-    global earthquakes
-    with open(EARTHQUAKES_FILE, "r") as f:
-        earthquakes = json.load(f)
+    global housedata
+    with open(China_Houses, "r") as f:
+        housedata = json.load(f)
 
 load_data()
 
 @app.get('/')
 async def name(request: Request):
-    global earthquakes
-    with open(EARTHQUAKES_FILE, "r") as f:
-        earthquakes = json.load(f)
-        return templates.TemplateResponse("index.html", {"request": request, "earthquakes": earthquakes}) 
+    global housedata
+    with open(China_Houses, "r") as f:
+        housedata = json.load(f)
+        return templates.TemplateResponse("index.html", {"request": request, "housedata": housedata}) 
